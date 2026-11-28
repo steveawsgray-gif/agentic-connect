@@ -148,6 +148,10 @@ def _env(name: str, default: str = "") -> str:
 
 
 AWS_REGION = _env("AWS_REGION", "us-east-1")
+# Bedrock calls run in their own region: us-east-1's cross-region
+# inference quotas for Haiku 4.5 are 0, us-east-2's are the full
+# defaults (Nov 28). The API-key secret stays in AWS_REGION.
+BEDROCK_REGION = _env("BEDROCK_REGION", AWS_REGION)
 BEDROCK_MODEL_ID = _env(
     "BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 )
@@ -580,7 +584,7 @@ class SpikeExecutor(AgentExecutor):
                 ),
                 model=BedrockModel(
                     model_id=BEDROCK_MODEL_ID,
-                    region_name=AWS_REGION,
+                    region_name=BEDROCK_REGION,
                     temperature=0,
                     max_tokens=200,
                 ),
