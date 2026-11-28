@@ -146,6 +146,7 @@ resource "aws_iam_role_policy" "task" {
           "arn:aws:bedrock:us-east-2::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0",
           "arn:aws:bedrock:us-west-2::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0",
           "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0",
+          "arn:aws:bedrock:us-east-2:${data.aws_caller_identity.current.account_id}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0",
         ]
       },
       {
@@ -210,6 +211,13 @@ resource "aws_ecs_express_gateway_service" "spike" {
     environment {
       name  = "AGENT_API_KEY_SECRET_ARN"
       value = data.aws_secretsmanager_secret.api_key.arn
+    }
+
+    # Bedrock calls go to us-east-2: us-east-1's cross-region inference
+    # quotas for Haiku 4.5 are 0, us-east-2's are the full defaults.
+    environment {
+      name  = "BEDROCK_REGION"
+      value = "us-east-2"
     }
 
     aws_logs_configuration {
